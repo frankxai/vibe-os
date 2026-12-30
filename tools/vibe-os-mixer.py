@@ -435,15 +435,9 @@ Mixing Levels:
     print(f"  Music: {level['music_db']} dB, Frequency: {level['frequency_db']} dB")
     print(f"  {level['description']}")
 
-    # Flatten music if stereo for mixing
-    if music.ndim == 2:
-        music_flat = music[:, 0]  # Use left channel
-    else:
-        music_flat = music
-
     # Mix
     print("\nMixing audio...")
-    mixed = mix_audio(music_flat, freq_left, freq_right,
+    mixed = mix_audio(music, freq_left, freq_right,
                       level['music_db'], level['frequency_db'])
 
     # Save
