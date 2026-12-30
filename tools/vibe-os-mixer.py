@@ -149,7 +149,13 @@ def read_audio_file(filepath: str) -> Tuple[np.ndarray, int, int]:
 
         raw = wav.readframes(n_frames)
 
-        if sample_width == 2:
+        if channels > 2:
+            raise ValueError(f"{filepath} has {channels} channels. Convert it to stereo first.")
+
+        if sample_width == 1:
+            # 8-bit WAV is unsigned, with silence at 128
+            audio = (np.frombuffer(raw, dtype=np.uint8).astype(np.float64) - 128) / 128.0
+        elif sample_width == 2:
             audio = np.frombuffer(raw, dtype=np.int16).astype(np.float64)
             audio /= 32768.0
         elif sample_width == 3:
