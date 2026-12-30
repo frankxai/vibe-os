@@ -447,8 +447,8 @@ Examples:
     parser.add_argument("--solfeggio", "-s", type=int, choices=list(SOLFEGGIO.keys()),
                         help="Generate specific solfeggio frequency")
 
-    parser.add_argument("--duration", "-d", type=float, default=300,
-                        help="Duration in seconds (default: 300 = 5 min)")
+    parser.add_argument("--duration", "-d", type=float,
+                        help="Duration in seconds (default: 300, or the length of the chosen preset)")
     parser.add_argument("--output", "-o", type=str, default="output.wav",
                         help="Output filename")
     parser.add_argument("--quality", "-q", choices=["standard", "high", "pro"],
@@ -483,6 +483,9 @@ Examples:
             print(f"  {freq:4} Hz - {info['name']}: {info['effect']}")
         return
 
+    chosen_duration = args.duration
+    args.duration = args.duration or 300
+
     # Get quality config
     quality = AudioQuality(args.quality)
     config = QUALITY_CONFIGS[quality]
@@ -490,7 +493,7 @@ Examples:
     # Generate based on mode
     if args.preset:
         preset = SESSION_PRESETS[args.preset]
-        duration = preset.get("duration", args.duration)
+        duration = chosen_duration or preset.get("duration", 300)
 
         print(f"\nGenerating preset: {args.preset}")
         print(f"  {preset['description']}")

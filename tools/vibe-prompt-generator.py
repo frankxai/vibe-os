@@ -10,9 +10,8 @@ Generates optimized prompts for Suno, Hailuo, and Udio based on:
 - Goal-specific optimization
 
 Usage:
-    python vibe-prompt-generator.py --state focus
-    python vibe-prompt-generator.py --goal "morning energy" --with-lyrics
-    python vibe-prompt-generator.py --from anxious --to calm
+    python vibe-prompt-generator.py --state deep_focus
+    python vibe-prompt-generator.py --state morning_energy --with-lyrics
     python vibe-prompt-generator.py --custom --bpm 120 --key "D Major" --mood triumphant
 """
 
@@ -422,11 +421,11 @@ STATE_TRANSITIONS = {
 # PROMPT GENERATION
 # ============================================================================
 
-def generate_suno_prompt(state: VibeState, include_lyrics: bool = True) -> str:
+def generate_suno_prompt(state: VibeState, include_lyrics: bool = True, key: Optional[str] = None) -> str:
     """Generate optimized Suno/Hailuo prompt for a state."""
 
     # Select random elements from the state
-    key = random.choice(state.keys)
+    key = key or random.choice(state.keys)
     style = random.choice(state.music_styles)
     instruments = random.sample(state.instruments, min(3, len(state.instruments)))
 
@@ -486,7 +485,8 @@ Style: {random.choice(state.music_styles)}"""
 def generate_full_prompt(state: VibeState, include_lyrics: bool = True) -> dict:
     """Generate complete prompt package."""
 
-    music_prompt = generate_suno_prompt(state, include_lyrics)
+    key = random.choice(state.keys)
+    music_prompt = generate_suno_prompt(state, include_lyrics, key)
     lyrics_prompt = generate_lyrics_prompt(state) if include_lyrics else None
 
     # Frequency pairing recommendation
@@ -507,7 +507,7 @@ def generate_full_prompt(state: VibeState, include_lyrics: bool = True) -> dict:
         "music_prompt": music_prompt,
         "lyrics_prompt": lyrics_prompt,
         "bpm": state.optimal_bpm,
-        "key": random.choice(state.keys),
+        "key": key,
         "frequency_pairing": freq_info,
         "recommended_duration": "3-10 minutes"
     }
@@ -543,13 +543,10 @@ def main():
         epilog="""
 Examples:
   # Get prompt for a specific state
-  python vibe-prompt-generator.py --state focus
+  python vibe-prompt-generator.py --state deep_focus
 
   # State with lyrics
   python vibe-prompt-generator.py --state confidence --with-lyrics
-
-  # State transition (anxious to calm)
-  python vibe-prompt-generator.py --from anxious --to calm
 
   # List all available states
   python vibe-prompt-generator.py --list
@@ -566,7 +563,7 @@ Available States:
 
     parser.add_argument("--state", "-s", type=str, help="Target emotional state")
     parser.add_argument("--with-lyrics", "-l", action="store_true", help="Include lyrics prompt")
-    parser.add_argument("--from", dest="from_state", type=str, help="Starting emotional state")
+    parser.add_argument("--from", dest="from_state", type=str, help="Starting emotional state (planned, prints guidance only)")
     parser.add_argument("--to", type=str, help="Target emotional state")
     parser.add_argument("--list", action="store_true", help="List all available states")
     parser.add_argument("--json", "-j", action="store_true", help="Output as JSON")
@@ -584,9 +581,7 @@ Available States:
     if args.state:
         state_key = args.state.lower().replace(" ", "_").replace("-", "_")
         if state_key not in VIBE_STATES:
-            print(f"Unknown state: {args.state}")
-            print("Use --list to see available states")
-            return
+            parser.error(f"unknown state '{args.state}'. Use --list to see available states")
 
         state = VIBE_STATES[state_key]
         result = generate_full_prompt(state, args.with_lyrics)
@@ -609,6 +604,16 @@ Available States:
             if result['frequency_pairing']:
                 print(f"Frequency Pairing: {result['frequency_pairing']}")
             print(f"{'='*60}\n")
+
+    elif args.custom:
+        parts = [args.mood, f"{args.bpm} BPM" if args.bpm else None, args.key]
+        if not any(parts):
+            parser.error("--custom needs at least one of --mood, --bpm or --key")
+        prompt = ", ".join(part for part in parts if part)
+        if args.json:
+            print(json.dumps({"music_prompt": prompt, "bpm": args.bpm, "key": args.key, "mood": args.mood}, indent=2))
+        else:
+            print(prompt)
 
     elif args.from_state and args.to:
         print("\n[State transition prompts - coming in v2.0]")

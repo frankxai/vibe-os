@@ -104,7 +104,7 @@ python tools/vibe-prompt-generator.py --state meditation
 python tools/vibe-prompt-generator.py --state confidence --with-lyrics
 
 # Output as JSON
-python tools/vibe-prompt-generator.py --state focus --json
+python tools/vibe-prompt-generator.py --state deep_focus --json
 
 # List all states
 python tools/vibe-prompt-generator.py --list
