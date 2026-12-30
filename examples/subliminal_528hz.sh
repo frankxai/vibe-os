@@ -5,12 +5,12 @@ if [ -z "$1" ]; then
     echo "Usage: ./subliminal_528hz.sh <input_song.mp3>"
     echo ""
     echo "Adds subliminal 528 Hz (Love Frequency) to any song."
-    echo "The frequency is below conscious hearing but still effective."
+    echo "The frequency is below conscious hearing. Evidence for an effect is mixed."
     exit 1
 fi
 
 INPUT="$1"
-OUTPUT="${INPUT%.*}_528hz_healing.wav"
+OUTPUT="${INPUT%.*}_528hz.wav"
 
 echo "Adding subliminal 528 Hz to: $INPUT"
 echo "Output: $OUTPUT"
@@ -24,4 +24,4 @@ python ../tools/vibe-os-mixer.py \
 
 echo ""
 echo "Done! The 528 Hz frequency is embedded at -24 dB (subliminal level)."
-echo "Research shows this still produces measurable effects on stress hormones."
+echo "See docs/frequency-healing-research.md for what the studies do and do not show."

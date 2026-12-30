@@ -15,7 +15,7 @@ Research Sources:
 Usage:
     python vibe-os-mixer.py --music track.mp3 --frequency theta --output mixed.wav
     python vibe-os-mixer.py --music ambient.wav --binaural 432 6 --level subtle --output meditation.wav
-    python vibe-os-mixer.py --music song.mp3 --hz 528 --level subliminal --output healing.wav
+    python vibe-os-mixer.py --music song.mp3 --hz 528 --level subliminal --output toned.wav
 """
 
 import argparse
@@ -50,7 +50,7 @@ MIXING_LEVELS = {
     "subliminal": {
         "music_db": 0,        # Music at 0 dB
         "frequency_db": -24,  # Frequency below conscious threshold
-        "description": "Frequency below conscious hearing but still effective (per research)"
+        "description": "Frequency below conscious hearing. Evidence for an effect is mixed"
     },
     "binaural_optimal": {
         "music_db": -3,       # Music slightly reduced
@@ -128,17 +128,18 @@ def read_audio_file(filepath: str) -> Tuple[np.ndarray, int, int]:
     """
     # Check if file is MP3, convert if necessary
     if filepath.lower().endswith('.mp3'):
-        # Convert MP3 to WAV using ffmpeg
-        temp_wav = tempfile.mktemp(suffix='.wav')
-        try:
-            subprocess.run([
-                'ffmpeg', '-i', filepath, '-acodec', 'pcm_s16le',
-                '-ar', '48000', '-ac', '2', '-y', temp_wav
-            ], check=True, capture_output=True)
-            filepath = temp_wav
-        except subprocess.CalledProcessError as e:
-            print(f"Error converting MP3: {e}")
-            raise
+        # Convert MP3 to WAV using ffmpeg. The copy goes away with its folder.
+        with tempfile.TemporaryDirectory() as folder:
+            temp_wav = os.path.join(folder, 'music.wav')
+            try:
+                subprocess.run([
+                    'ffmpeg', '-i', filepath, '-acodec', 'pcm_s16le',
+                    '-ar', '48000', '-ac', '2', '-y', temp_wav
+                ], check=True, capture_output=True)
+            except subprocess.CalledProcessError as e:
+                print(f"Error converting MP3: {e}")
+                raise
+            return read_audio_file(temp_wav)
 
     with wave.open(filepath, 'r') as wav:
         sample_rate = wav.getframerate()
@@ -335,7 +336,7 @@ Examples:
   python vibe-os-mixer.py --music track.wav --binaural 432 6 --level subtle --output mixed.wav
 
   # Add subliminal 528 Hz to any song
-  python vibe-os-mixer.py --music song.mp3 --hz 528 --level subliminal --output healing.wav
+  python vibe-os-mixer.py --music song.mp3 --hz 528 --level subliminal --output toned.wav
 
   # Get recommendations for creating frequency-compatible music
   python vibe-os-mixer.py --recommend theta
@@ -347,7 +348,7 @@ Mixing Levels:
   dominant     - Frequency leads (-3 dB freq, -6 dB music)
   balanced     - Equal presence (-6 dB freq, -3 dB music)
   subtle       - Music leads, frequency adds texture (-12 dB freq)
-  subliminal   - Frequency below conscious hearing (-24 dB freq) - still effective per research
+  subliminal   - Frequency below conscious hearing (-24 dB freq). Evidence for an effect is mixed
   binaural_optimal - Research-optimal for entrainment (-9 dB freq)
 """
     )
